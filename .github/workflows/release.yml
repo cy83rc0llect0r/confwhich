@@ -39,7 +39,7 @@ jobs:
       - name: Verify the binary is static
         run: |
           file target/${{ matrix.target }}/release/confwhich
-          file target/${{ matrix.target }}/release/confwhich | grep -q "statically linked"
+          file target/${{ matrix.target }}/release/confwhich | grep -qE "statically linked|static-pie linked"
 
       - name: Install cargo-deb
         run: cargo install cargo-deb --locked
