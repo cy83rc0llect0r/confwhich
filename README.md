@@ -9,9 +9,9 @@
 Put `confwhich --` in front of any command and see every configuration file it **opened**, only **checked**, looked for but **did not find**, or was **denied**.
 
 [![CI](https://github.com/cy83rc0llect0r/confwhich/actions/workflows/ci.yml/badge.svg)](https://github.com/cy83rc0llect0r/confwhich/actions/workflows/ci.yml)
-[![crates.io](https://img.shields.io/crates/v/confwhich?logo=rust)](https://crates.io/crates/confwhich)
-[![PyPI](https://img.shields.io/pypi/v/confwhich?logo=pypi&logoColor=white)](https://pypi.org/project/confwhich/)
-[![npm](https://img.shields.io/npm/v/confwhich?logo=npm)](https://www.npmjs.com/package/confwhich)
+[![crates.io](https://img.shields.io/crates/v/confwhich?v=1&logo=rust)](https://crates.io/crates/confwhich)
+[![PyPI](https://img.shields.io/pypi/v/confwhich?v=1&logo=pypi&logoColor=white)](https://pypi.org/project/confwhich/)
+[![npm](https://img.shields.io/npm/v/confwhich?v=1&logo=npm)](https://www.npmjs.com/package/confwhich)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/cy83rc0llect0r/confwhich/blob/main/LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?logo=rust)](https://www.rust-lang.org/)
 [![Platform](https://img.shields.io/badge/platform-Linux-lightgrey?logo=linux&logoColor=white)](#-limitations)
