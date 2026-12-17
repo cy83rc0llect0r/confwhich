@@ -46,6 +46,9 @@ pub struct FileEvent {
     /// Resolved absolute path (best effort; may be non-UTF-8 lossy).
     pub path: String,
     pub status: AccessStatus,
+    /// The call was an open-family syscall carrying the `O_DIRECTORY`
+    /// flag, i.e. it targeted a directory (typically opened for listing).
+    pub is_directory: bool,
     /// Start order of the syscall in the trace (line order), used to
     /// report access order even when calls interleave.
     pub order: usize,
@@ -248,9 +251,37 @@ impl Parser {
             syscall,
             path: resolved,
             status,
+            is_directory: has_directory_flag(args),
             order,
         });
     }
+}
+
+/// True when an open-family call carries the `O_DIRECTORY` flag, i.e. it
+/// targets a directory (opened for listing, e.g. by a worktree scan).
+/// Flag names live outside the quoted path argument, so only text outside
+/// quotes is scanned; a file literally named `O_DIRECTORY` must not match.
+fn has_directory_flag(args: &str) -> bool {
+    let bytes = args.as_bytes();
+    let mut in_string = false;
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'"' => in_string = !in_string,
+            b'\\' if in_string => i += 1, // skip escaped char
+            b'O' if !in_string && bytes[i..].starts_with(b"O_DIRECTORY") => {
+                let end = i + "O_DIRECTORY".len();
+                // Must be a standalone token, not a longer flag name.
+                if end >= bytes.len() || !(bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_')
+                {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    false
 }
 
 impl AccessStatus {
@@ -573,6 +604,45 @@ mod tests {
     fn stat_success_is_checked() {
         let p = parse_all(&["1234  stat(\"/etc/hosts\", {st_mode=..., ...}) = 0"]);
         assert_eq!(p.events()[0].status, AccessStatus::Checked);
+    }
+
+    #[test]
+    fn directory_open_flag_is_recorded() {
+        let p = parse_all(&[
+            "1234  openat(AT_FDCWD, \"/tmp/repo/.github\", O_RDONLY|O_CLOEXEC|O_DIRECTORY) = 3",
+        ]);
+        assert_eq!(p.events()[0].status, AccessStatus::Opened);
+        assert!(p.events()[0].is_directory);
+        // Without the flag it is just a regular open.
+        let p = parse_all(&["1234  openat(AT_FDCWD, \"/etc/passwd\", O_RDONLY) = 3"]);
+        assert!(!p.events()[0].is_directory);
+    }
+
+    #[test]
+    fn openat2_struct_flags_are_scanned() {
+        let p = parse_all(&[
+            "1234  openat2(AT_FDCWD, \"/tmp/repo\", {flags=O_RDONLY|O_DIRECTORY, mode=0000, resolve=0}, 24) = 3",
+        ]);
+        assert!(p.events()[0].is_directory);
+    }
+
+    #[test]
+    fn directory_flag_not_confused_by_quoted_name() {
+        // A file literally named "O_DIRECTORY" must not set the flag.
+        let p = parse_all(&["1234  openat(AT_FDCWD, \"O_DIRECTORY\", O_RDONLY) = 3"]);
+        assert!(!p.events()[0].is_directory);
+        // ...nor a longer flag that merely starts with it.
+        let p = parse_all(&["1234  openat(AT_FDCWD, \"/tmp/x\", O_DIRECTORY_FOOBAR) = 3"]);
+        assert!(!p.events()[0].is_directory);
+    }
+
+    #[test]
+    fn failed_directory_open_stays_missing() {
+        let p = parse_all(&[
+            "1234  openat(AT_FDCWD, \"/tmp/repo/.github\", O_RDONLY|O_DIRECTORY) = -1 ENOENT (No such file or directory)",
+        ]);
+        assert_eq!(p.events()[0].status, AccessStatus::NotFound);
+        assert!(p.events()[0].is_directory);
     }
 
     #[test]

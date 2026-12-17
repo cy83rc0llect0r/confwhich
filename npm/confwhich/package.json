@@ -1,6 +1,6 @@
 {
   "name": "confwhich",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Show which configuration files a command looks for, checks, and opens",
   "license": "MIT",
   "repository": {
@@ -24,8 +24,8 @@
     "node": ">=16"
   },
   "optionalDependencies": {
-    "confwhich-linux-x64": "0.1.0",
-    "confwhich-linux-arm64": "0.1.0"
+    "confwhich-linux-x64": "0.1.1",
+    "confwhich-linux-arm64": "0.1.1"
   },
   "keywords": [
     "strace",

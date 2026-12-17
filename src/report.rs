@@ -163,6 +163,7 @@ mod tests {
             syscall: "openat".into(),
             path: path.into(),
             status,
+            is_directory: false,
             order: 0,
         }
     }

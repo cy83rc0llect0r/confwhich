@@ -38,7 +38,7 @@ You changed a setting and nothing happened. Is the program reading that file at 
 |---|---|
 | 🔎 **Any command** | No plugins and no per-program rules: it watches the file syscalls. |
 | 🚦 **Four clear states** | `opened`, `checked`, `missing`, `denied`, in access order. |
-| 🧹 **Noise filtered** | Libraries, locales, caches and pseudo-filesystems are hidden. `--all` shows them. |
+| 🧹 **Noise filtered** | Libraries, locales, caches, pseudo-filesystems — and plain files a command merely stat'ed in the current project (e.g. every tracked file `git status` touches) — are hidden. `--all` shows them. |
 | 🧾 **JSON output** | `--json` keeps stdout clean for scripts. |
 | ⌨️ **Stays out of the way** | Interactive commands work, `Ctrl-C` still prints the report, exit codes are passed through. |
 | 🔒 **Careful** | Never prints file contents or environment values. The trace is kept in a private directory and removed. |
@@ -65,7 +65,7 @@ confwhich -- git status
 
 ```bash
 # .deb (pick x86_64 or aarch64)
-sudo apt install ./confwhich-v0.1.0-x86_64-unknown-linux-musl.deb
+sudo apt install ./confwhich-v0.1.1-x86_64-unknown-linux-musl.deb
 ```
 
 ## 🛠 Usage
@@ -100,6 +100,15 @@ confwhich --json -- git status | jq '.files[] | select(.status == "opened") | .p
 - anything under `$XDG_CONFIG_HOME` (default `~/.config`)
 - dotfiles in `$HOME` and in the current project
 - common config extensions (`.conf`, `.ini`, `.toml`, `.yaml`, `.json`, ...) in your home or project
+
+### What is hidden by default
+
+Besides libraries, locales, caches and pseudo-filesystems:
+
+- files in the current project that were only **checked**, not opened or missed — `git status`, for example, stats every tracked file (`Cargo.toml`, `package.json`, ...); only dotfiles (`.env`, `.gitignore`, ...) among them are shown
+- directories that were only opened for listing (directory scans)
+
+`missing`, `denied` and `opened` files are never hidden by these rules. `--all` shows everything.
 
 ## ⚠️ Limitations
 

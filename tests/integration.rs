@@ -19,6 +19,13 @@ fn have_strace() -> bool {
         .is_ok_and(|o| o.status.success())
 }
 
+fn have_git() -> bool {
+    Command::new("git")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success())
+}
+
 fn write_script(dir: &std::path::Path) -> std::path::PathBuf {
     let script = dir.join("probe.sh");
     std::fs::write(
@@ -404,4 +411,179 @@ fn missing_strace_gives_clear_error() {
         stderr.contains("strace is not installed"),
         "unclear error: {stderr}"
     );
+}
+
+/// Build a real git repository with typical project files: Cargo.toml,
+/// package.json, a dotfile and an untracked .github/ tree, everything
+/// else committed. Returns the repo path.
+///
+/// The commit happens at least one second after the files are written,
+/// so git's "racily clean" check cannot make `git status` re-open the
+/// tracked files (it must only stat them).
+fn make_git_repo(base: &std::path::Path) -> std::path::PathBuf {
+    let repo = base.join("repo");
+    std::fs::create_dir_all(repo.join("src")).expect("mkdir src");
+    std::fs::create_dir_all(repo.join(".github/workflows")).expect("mkdir .github/workflows");
+    std::fs::write(repo.join("Cargo.toml"), "[package]\nname = \"demo\"\n").expect("Cargo.toml");
+    std::fs::write(repo.join("package.json"), "{}\n").expect("package.json");
+    std::fs::write(repo.join(".env"), "DEMO=1\n").expect(".env");
+    std::fs::write(repo.join("src/main.rs"), "fn main() {}\n").expect("src/main.rs");
+    std::fs::write(repo.join(".github/workflows/ci.yml"), "on: push\n")
+        .expect(".github/workflows/ci.yml");
+
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+
+    let git = |args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(&repo)
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    git(&["-c", "init.defaultBranch=main", "init", "-q"]);
+    git(&["add", "Cargo.toml", "package.json", ".env", "src/main.rs"]);
+    git(&[
+        "-c",
+        "user.name=confwhich-test",
+        "-c",
+        "user.email=confwhich-test@example.com",
+        "commit",
+        "-qm",
+        "initial",
+    ]);
+    repo
+}
+
+/// Run `confwhich --json -- git status` inside `repo` and return the
+/// (path, status) pairs of the report. `extra` are confwhich options.
+fn confwhich_git_status(
+    repo: &std::path::Path,
+    home: &std::path::Path,
+    extra: &[&str],
+) -> Vec<(String, String)> {
+    let excludes = repo.join("excludes-missing.conf");
+    let out = Command::new(confwhich_bin())
+        .args(extra)
+        .arg("--json")
+        .arg("--")
+        .arg("git")
+        .arg("-c")
+        .arg(format!("core.excludesFile={}", excludes.display()))
+        .arg("status")
+        .current_dir(repo)
+        .env("HOME", home)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .output()
+        .expect("run confwhich");
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "git status failed: {stdout}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let v: serde_json::Value = serde_json::from_str(&stdout).expect("valid JSON report");
+    v["files"]
+        .as_array()
+        .expect("files array")
+        .iter()
+        .map(|f| {
+            (
+                f["path"].as_str().unwrap_or_default().to_string(),
+                f["status"].as_str().unwrap_or_default().to_string(),
+            )
+        })
+        .collect()
+}
+
+/// `git status` in a real repository must not flood the default report
+/// with every tracked file it stat'ed, nor with the directories it
+/// opened for listing. `--all` keeps showing them.
+#[test]
+fn git_status_noise_is_filtered() {
+    if !have_strace() {
+        eprintln!("skipping: strace is not installed");
+        return;
+    }
+    if !have_git() {
+        eprintln!("skipping: git is not installed");
+        return;
+    }
+    let base = std::env::temp_dir().join(format!(
+        "confwhich-git-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    std::fs::create_dir_all(&base).expect("temp dir");
+    let home = base.join("home");
+    std::fs::create_dir_all(&home).expect("scratch home");
+    let repo = make_git_repo(&base);
+    let p = |rel: &str| repo.join(rel).display().to_string();
+    let root = repo.display().to_string();
+
+    let files = confwhich_git_status(&repo, &home, &[]);
+    let has = |rel: &str| files.iter().any(|(path, _)| *path == p(rel));
+    let status_of = |rel: &str| {
+        files
+            .iter()
+            .find(|(path, _)| *path == p(rel))
+            .map(|(_, s)| s.as_str())
+    };
+
+    // Tracked files git only stat'ed: hidden by the default filter.
+    assert!(
+        !has("Cargo.toml"),
+        "checked-only Cargo.toml leaked: {files:?}"
+    );
+    assert!(
+        !has("package.json"),
+        "checked-only package.json leaked: {files:?}"
+    );
+    assert!(
+        !has(".github/workflows/ci.yml"),
+        "checked-only ci.yml leaked: {files:?}"
+    );
+    // Directories opened only for listing: hidden too.
+    assert!(!has(".github"), "listing-only .github leaked: {files:?}");
+    assert!(!has("src"), "listing-only src leaked: {files:?}");
+    assert!(
+        !files.iter().any(|(path, _)| *path == root),
+        "repo root listing leaked: {files:?}"
+    );
+    // Dotfiles stay visible even when only checked.
+    assert_eq!(status_of(".env"), Some("checked-only"), "files: {files:?}");
+    // Missing files in the project stay visible.
+    assert_eq!(
+        status_of("excludes-missing.conf"),
+        Some("not-found"),
+        "files: {files:?}"
+    );
+
+    // --all keeps showing everything.
+    let all = confwhich_git_status(&repo, &home, &["--all"]);
+    let all_has = |rel: &str| all.iter().any(|(path, _)| *path == p(rel));
+    assert!(
+        all_has("Cargo.toml"),
+        "Cargo.toml missing from --all: {all:?}"
+    );
+    assert!(
+        all_has("package.json"),
+        "package.json missing from --all: {all:?}"
+    );
+    assert!(
+        all.iter()
+            .any(|(path, s)| *path == p(".github") && s == "opened"),
+        "directory listing missing from --all: {all:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&base);
 }

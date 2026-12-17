@@ -77,7 +77,7 @@ fn main() -> ExitCode {
     let shown: Vec<&parser::FileEvent> = parser
         .events()
         .iter()
-        .filter(|e| cli.all || filter::is_likely_config(&e.path, &filter_ctx))
+        .filter(|e| cli.all || filter::show_event(e, &filter_ctx))
         .collect();
     let entries = report::collapse(&shown);
 

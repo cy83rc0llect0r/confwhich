@@ -5,6 +5,8 @@
 
 use std::path::Path;
 
+use crate::parser::{AccessStatus, FileEvent};
+
 /// Common config file extensions.
 const CONFIG_EXTENSIONS: &[&str] = &[
     "conf",
@@ -43,21 +45,45 @@ const ALWAYS_HIDE_PREFIXES: &[&str] = &[
     "/opt/procursus",
 ];
 
+/// Whether an event is shown in the default (non-`--all`) report.
+///
+/// Extends the path-based rules below with status-aware noise reduction,
+/// so that e.g. `confwhich -- git status` does not drown the real config
+/// in every tracked file git happened to stat:
+///
+/// - directories opened only for listing (worktree scans) are hidden;
+/// - inside the project directory, "checked-only" entries are hidden
+///   unless the file name starts with a dot;
+/// - `missing`, `denied` and `opened` files keep the path-based
+///   classification below, unchanged.
+pub fn show_event(e: &FileEvent, ctx: &FilterContext) -> bool {
+    // A directory that was only opened for listing is never a config
+    // file. Failed opens keep their missing/denied status and fall
+    // through to the normal rules.
+    if e.is_directory && e.status == AccessStatus::Opened {
+        return false;
+    }
+    // In the project dir, stat-only checks on regular files are usually
+    // bookkeeping (git stat'ing tracked files), not config probing.
+    if e.status == AccessStatus::Checked && in_project(&e.path, ctx) {
+        return file_name_of(Path::new(&e.path)).is_some_and(|n| n.starts_with('.'));
+    }
+    is_likely_config(&e.path, ctx)
+}
+
 /// Decides whether a path should be shown as a likely config file.
 pub fn is_likely_config(path: &str, ctx: &FilterContext) -> bool {
     let p = Path::new(path);
 
     let home = ctx.home.as_str();
     let xdg = ctx.xdg_config_home.as_str();
-    let proj = ctx.project_dir.as_str();
 
     let in_home = !home.is_empty() && path.starts_with(&format!("{home}/"));
-    let in_project =
-        !proj.is_empty() && proj != "/" && (path == proj || path.starts_with(&format!("{proj}/")));
+    let in_proj = in_project(path, ctx);
 
     // Files in the project directory are shown even when the project
     // lives under a normally-hidden prefix such as /tmp.
-    if in_project {
+    if in_proj {
         if let Some(name) = file_name_of(p) {
             if name.starts_with('.') {
                 return true;
@@ -134,6 +160,12 @@ impl FilterContext {
 
 fn file_name_of(p: &Path) -> Option<&str> {
     p.file_name().and_then(|s| s.to_str())
+}
+
+/// Whether a path is the project directory itself or lives under it.
+fn in_project(path: &str, ctx: &FilterContext) -> bool {
+    let proj = ctx.project_dir.as_str();
+    !proj.is_empty() && proj != "/" && (path == proj || path.starts_with(&format!("{proj}/")))
 }
 
 fn is_kernel_or_device(path: &str) -> bool {
@@ -335,5 +367,120 @@ mod tests {
         // Other /etc files are still shown.
         assert!(is_likely_config("/etc/ld.so.conf.d/something.conf", &ctx()));
         assert!(is_likely_config("/etc/nsswitch.conf", &ctx()));
+    }
+
+    // ---- status-aware noise reduction (show_event) ----
+
+    fn ev(path: &str, status: AccessStatus, is_directory: bool) -> FileEvent {
+        FileEvent {
+            pid: Some(1),
+            syscall: "openat".into(),
+            path: path.into(),
+            status,
+            is_directory,
+            order: 0,
+        }
+    }
+
+    #[test]
+    fn project_checked_noise_hidden_unless_dotfile() {
+        // git stat'ing tracked files: hidden by name, even with a config
+        // extension.
+        assert!(!show_event(
+            &ev("/home/user/proj/Cargo.toml", AccessStatus::Checked, false),
+            &ctx()
+        ));
+        assert!(!show_event(
+            &ev("/home/user/proj/package.json", AccessStatus::Checked, false),
+            &ctx()
+        ));
+        assert!(!show_event(
+            &ev(
+                "/home/user/proj/.github/workflows/ci.yml",
+                AccessStatus::Checked,
+                false
+            ),
+            &ctx()
+        ));
+        // Dotfiles stay visible even when only checked.
+        assert!(show_event(
+            &ev("/home/user/proj/.env", AccessStatus::Checked, false),
+            &ctx()
+        ));
+        assert!(show_event(
+            &ev("/home/user/proj/.gitignore", AccessStatus::Checked, false),
+            &ctx()
+        ));
+    }
+
+    #[test]
+    fn project_checked_noise_rule_only_applies_in_project() {
+        // Outside the project dir, checked-only entries keep the
+        // path-based classification (e.g. /etc/hosts stays visible).
+        assert!(show_event(
+            &ev("/etc/hosts", AccessStatus::Checked, false),
+            &ctx()
+        ));
+    }
+
+    #[test]
+    fn missing_denied_opened_in_project_unchanged() {
+        // Missing files keep the path-based rules: config-extension
+        // probes still show up.
+        assert!(show_event(
+            &ev("/home/user/proj/app.toml", AccessStatus::NotFound, false),
+            &ctx()
+        ));
+        // ...and so do denied and opened ones.
+        assert!(show_event(
+            &ev(
+                "/home/user/proj/secret.conf",
+                AccessStatus::PermissionDenied,
+                false
+            ),
+            &ctx()
+        ));
+        assert!(show_event(
+            &ev("/home/user/proj/.env", AccessStatus::Opened, false),
+            &ctx()
+        ));
+        assert!(show_event(
+            &ev("/home/user/proj/settings.toml", AccessStatus::Opened, false),
+            &ctx()
+        ));
+        // Non-config files outside those rules stay hidden as before.
+        assert!(!show_event(
+            &ev("/home/user/proj/notes.txt", AccessStatus::NotFound, false),
+            &ctx()
+        ));
+    }
+
+    #[test]
+    fn directories_opened_for_listing_hidden() {
+        // Directory scans (e.g. worktree walking) are hidden, dot-named
+        // or not, in the project or not.
+        assert!(!show_event(
+            &ev("/home/user/proj/.github", AccessStatus::Opened, true),
+            &ctx()
+        ));
+        assert!(!show_event(
+            &ev("/home/user/proj/src", AccessStatus::Opened, true),
+            &ctx()
+        ));
+        assert!(!show_event(&ev("/etc", AccessStatus::Opened, true), &ctx()));
+        // A missing directory keeps its missing status.
+        assert!(show_event(
+            &ev("/home/user/proj/.config", AccessStatus::NotFound, true),
+            &ctx()
+        ));
+        // Regular opened files are unaffected.
+        assert!(show_event(
+            &ev("/home/user/proj/.env", AccessStatus::Opened, false),
+            &ctx()
+        ));
+        assert!(show_event(
+            &ev("/etc/nsswitch.conf", AccessStatus::Opened, false),
+            &ctx()
+        ));
     }
 }
