@@ -1,0 +1,33 @@
+[package]
+name = "confwhich"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Show which configuration files a command looked for, which exist, and which it opened"
+license = "MIT"
+authors = ["Amir Reza Nazarizadeh"]
+repository = "https://github.com/cy83rc0llect0r/confwhich"
+keywords = ["strace", "config", "tracing", "cli"]
+categories = ["command-line-utilities"]
+# Distribution-specific packaging lives outside the crate.
+exclude = ["Formula", "npm", "assets"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
+
+[package.metadata.deb]
+maintainer = "Amir Reza Nazarizadeh"
+copyright = "2026, Amir Reza Nazarizadeh"
+depends = "strace"
+section = "utils"
+priority = "optional"
+assets = [
+    ["target/release/confwhich", "usr/bin/", "755"],
+    ["README.md", "usr/share/doc/confwhich/", "644"],
+    ["LICENSE", "usr/share/doc/confwhich/", "644"],
+]

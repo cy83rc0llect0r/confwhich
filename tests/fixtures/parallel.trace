@@ -1,0 +1,122 @@
+207138 execve("/tmp/par.sh", ["/tmp/par.sh"], 0x7fffb283eaa8 /* 106 vars */) = 0
+207138 access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+207138 openat(AT_FDCWD</tmp>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+207138 openat(AT_FDCWD</tmp>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+207138 newfstatat(AT_FDCWD</tmp>, "/tmp", {st_mode=S_IFDIR|S_ISVTX|0777, st_size=780, ...}, 0) = 0
+207138 newfstatat(AT_FDCWD</tmp>, ".", {st_mode=S_IFDIR|S_ISVTX|0777, st_size=780, ...}, 0) = 0
+207138 openat(AT_FDCWD</tmp>, "/tmp/par.sh", O_RDONLY) = 3</tmp/par.sh>
+207140 openat(AT_FDCWD</tmp>, "/dev/null", O_RDONLY) = 0</dev/null>
+207140 openat(AT_FDCWD</tmp>, "/dev/null", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</dev/null>
+207141 openat(AT_FDCWD</tmp>, "/dev/null", O_RDONLY <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.bun/bin/cat",  <unfinished ...>
+207141 <... openat resumed>)            = 0</dev/null>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 openat(AT_FDCWD</tmp>, "/dev/null", O_WRONLY|O_CREAT|O_TRUNC, 0666 <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207141 <... openat resumed>)            = 3</dev/null>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.nvm/versions/node/v22.23.4/bin/cat", 0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat", 0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207142 openat(AT_FDCWD</tmp>, "/dev/null", O_RDONLY <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/snap/bin/cat",  <unfinished ...>
+207142 <... openat resumed>)            = 0</dev/null>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207142 openat(AT_FDCWD</tmp>, "/dev/null", O_WRONLY|O_CREAT|O_TRUNC, 0666 <unfinished ...>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207142 <... openat resumed>)            = 3</dev/null>
+207141 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.bun/bin/cat",  <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/snap/bin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/usr/local/sbin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.nvm/versions/node/v22.23.4/bin/cat",  <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/usr/local/bin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/snap/bin/cat",  <unfinished ...>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 newfstatat(AT_FDCWD</tmp>, "/usr/sbin/usr/bin/cat",  <unfinished ...>
+207141 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.bun/bin/cat",  <unfinished ...>
+207140 newfstatat(AT_FDCWD</tmp>, "/sbin/cat",  <unfinished ...>
+207141 newfstatat(AT_FDCWD</tmp>, "/snap/bin/cat",  <unfinished ...>
+207140 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207140 newfstatat(AT_FDCWD</tmp>, "/bin/cat",  <unfinished ...>
+207142 <... newfstatat resumed>0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/usr/local/sbin/cat",  <unfinished ...>
+207140 <... newfstatat resumed>{st_mode=S_IFREG|0755, st_size=47592, ...}, 0) = 0
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/usr/local/bin/cat",  <unfinished ...>
+207140 execve("/bin/cat", ["cat", "/etc/hosts"], 0x55cc3a15bc28 /* 106 vars */ <unfinished ...>
+207142 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "cat", 0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207142 <... newfstatat resumed>0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/usr/sbin/usr/bin/cat",  <unfinished ...>
+207142 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.nvm/versions/node/v22.23.4/bin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207142 <... newfstatat resumed>0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/sbin/cat",  <unfinished ...>
+207142 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>0x7fff0950bfb0, 0) = -1 ENOENT (No such file or directory)
+207142 <... newfstatat resumed>0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207141 newfstatat(AT_FDCWD</tmp>, "/bin/cat",  <unfinished ...>
+207142 newfstatat(AT_FDCWD</tmp>, "/snap/bin/cat",  <unfinished ...>
+207141 <... newfstatat resumed>{st_mode=S_IFREG|0755, st_size=47592, ...}, 0) = 0
+207142 <... newfstatat resumed>0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "/home/sigma/.local/bin/cat",  <unfinished ...>
+207141 execve("/bin/cat", ["cat", "/etc/hostname"], 0x55cc3a15bc28 /* 106 vars */ <unfinished ...>
+207142 <... newfstatat resumed>0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "/snap/bin/cat", 0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207140 <... execve resumed>)            = 0
+207142 newfstatat(AT_FDCWD</tmp>, "/usr/local/sbin/cat", 0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "/usr/local/bin/cat", 0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "cat", 0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "/usr/sbin/usr/bin/cat", 0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207141 <... execve resumed>)            = 0
+207142 newfstatat(AT_FDCWD</tmp>, "/sbin/cat", 0x7fff0950c000, 0) = -1 ENOENT (No such file or directory)
+207142 newfstatat(AT_FDCWD</tmp>, "/bin/cat",  <unfinished ...>
+207140 access("/etc/ld.so.preload", R_OK <unfinished ...>
+207142 <... newfstatat resumed>{st_mode=S_IFREG|0755, st_size=47592, ...}, 0) = 0
+207140 <... access resumed>)            = -1 ENOENT (No such file or directory)
+207142 execve("/bin/cat", ["cat", "/etc/nsswitch.conf"], 0x55cc3a15bc28 /* 106 vars */ <unfinished ...>
+207140 openat(AT_FDCWD</tmp>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+207141 access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+207141 openat(AT_FDCWD</tmp>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC <unfinished ...>
+207140 openat(AT_FDCWD</tmp>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC <unfinished ...>
+207141 <... openat resumed>)            = 3</etc/ld.so.cache>
+207142 <... execve resumed>)            = 0
+207140 <... openat resumed>)            = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+207141 openat(AT_FDCWD</tmp>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+207142 access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+207142 openat(AT_FDCWD</tmp>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+207142 openat(AT_FDCWD</tmp>, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/x86_64-linux-gnu/libc.so.6>
+207140 openat(AT_FDCWD</tmp>, "/usr/lib/locale/locale-archive", O_RDONLY|O_CLOEXEC) = 3</usr/lib/locale/locale-archive>
+207141 openat(AT_FDCWD</tmp>, "/usr/lib/locale/locale-archive", O_RDONLY|O_CLOEXEC) = 3</usr/lib/locale/locale-archive>
+207140 openat(AT_FDCWD</tmp>, "/etc/hosts", O_RDONLY) = 3</etc/hosts>
+207142 openat(AT_FDCWD</tmp>, "/usr/lib/locale/locale-archive", O_RDONLY|O_CLOEXEC <unfinished ...>
+207141 openat(AT_FDCWD</tmp>, "/etc/hostname", O_RDONLY <unfinished ...>
+207142 <... openat resumed>)            = 3</usr/lib/locale/locale-archive>
+207141 <... openat resumed>)            = 3</etc/hostname>
+207142 openat(AT_FDCWD</tmp>, "/etc/nsswitch.conf", O_RDONLY <unfinished ...>
+207140 +++ exited with 0 +++
+207142 <... openat resumed>)            = 3</etc/nsswitch.conf>
+207139 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=207140, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+207141 +++ exited with 0 +++
+207139 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=207141, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+207142 +++ exited with 0 +++
+207139 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=207142, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+207139 +++ exited with 0 +++
+207138 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=207139, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+207138 +++ exited with 0 +++

@@ -1,0 +1,21 @@
+1234  execve("/usr/bin/app", ["app"], 0x7ffd /* 50 vars */) = 0
+1234  brk(NULL) = 0x55f3
+1234  openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+1234  openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC <unfinished ...>
+1234  <... openat resumed> = 3
+1234  mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f2a
+1234  stat("/etc/app.conf", 0x7ffd) = -1 ENOENT (No such file or directory)
+1234  getcwd("/home/user/proj", 4096) = 15
+1234  openat(AT_FDCWD, ".apprc", O_RDONLY) = 4
+1234  chdir("/etc") = 0
+1234  openat(AT_FDCWD, "app.conf", O_RDONLY) = 5
+1234  openat(AT_FDCWD, "app.conf", O_RDONLY) = 5
+1235  execve("/usr/lib/app/helper", ["helper"], 0x7ffd /* 50 vars */ <unfinished ...>
+1235  <... execve resumed> = 0
+1235  openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+1235  newfstatat(4</etc>, "ssl/openssl.cnf", {st_mode=S_IFREG|0644, st_size=110, ...}, 0) = 0
+1234  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1235} ---
+1234  openat(3</etc>, "nsswitch.conf", O_RDONLY|O_CLOEXEC) = 6
+1234  access("/etc/nonexistent.conf", F_OK) = -1 ENOENT (No such file or directory)
+1234  exit_group(0) = ?
+1234  +++ exited with 0 +++

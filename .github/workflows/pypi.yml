@@ -1,0 +1,81 @@
+name: PyPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  # Manual runs build wheels and the sdist without publishing, so the
+  # pipeline can be tested freely.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: Wheel ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          # glibc wheels via manylinux: pip on Ubuntu/Debian and other
+          # glibc distros rejects musllinux wheels.
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      # manylinux: auto picks the oldest compatible manylinux tag per
+      # architecture, maximizing the range of installing pip versions.
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          args: --release --target ${{ matrix.target }}
+          manylinux: auto
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.target }}
+          path: target/wheels/*.whl
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: target/wheels/*.tar.gz
+
+  publish:
+    needs: [wheels, sdist]
+    # Publish only on real v* tags; workflow_dispatch builds stay local.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      # Required for PyPI trusted publishing (OIDC).
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/
+          merge-multiple: true
+      # Trusted publishing: the publisher must be configured on PyPI
+      # first — project "confwhich", owner "cy83rc0llect0r", repository
+      # "confwhich", workflow "pypi.yml", environment "" (none).
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

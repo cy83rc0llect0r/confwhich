@@ -1,0 +1,19 @@
+{
+  "name": "confwhich-linux-x64",
+  "version": "0.1.0",
+  "description": "confwhich binary for linux/x64 (static musl build)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cy83rc0llect0r/confwhich.git"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "bin/"
+  ]
+}

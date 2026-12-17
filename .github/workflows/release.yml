@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  # Manual runs build all artifacts without creating a Release, so the
+  # pipeline can be tested freely.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install musl tools
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build static binary
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Verify the binary is static
+        run: |
+          file target/${{ matrix.target }}/release/confwhich
+          file target/${{ matrix.target }}/release/confwhich | grep -q "statically linked"
+
+      - name: Install cargo-deb
+        run: cargo install cargo-deb --locked
+
+      - name: Build .deb (package the already built binary)
+        # --no-build: cargo-deb must not rebuild; it packages the musl
+        # binary built above.
+        run: cargo deb --no-build --output confwhich-${{ github.ref_name }}-${{ matrix.target }}.deb --target ${{ matrix.target }}
+
+      - name: Package binary
+        run: |
+          cd target/${{ matrix.target }}/release
+          tar czf ../../../confwhich-${{ github.ref_name }}-${{ matrix.target }}.tar.gz confwhich
+          cd ../../..
+
+      - name: Keep workflow artifacts for inspection
+        # Always: on workflow_dispatch (no Release) this is the only way
+        # to see the built files; on tag runs it duplicates the Release
+        # assets for a few days as a CI artifact.
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            confwhich-${{ github.ref_name }}-${{ matrix.target }}.tar.gz
+            confwhich-${{ github.ref_name }}-${{ matrix.target }}.deb
+
+      - name: Upload artifacts to Release
+        # Attach to a GitHub Release only on real v* tags; on
+        # workflow_dispatch the artifacts stay as build results.
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            confwhich-${{ github.ref_name }}-${{ matrix.target }}.tar.gz
+            confwhich-${{ github.ref_name }}-${{ matrix.target }}.deb

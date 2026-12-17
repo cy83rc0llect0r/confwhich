@@ -1,0 +1,33 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+dynamic = ["version"]
+name = "confwhich"
+description = "Show which configuration files a command looks for, checks, and opens"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Amir Reza Nazarizadeh" }]
+requires-python = ">=3.8"
+keywords = ["strace", "config", "tracing", "cli", "linux"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Rust",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/cy83rc0llect0r/confwhich"
+Repository = "https://github.com/cy83rc0llect0r/confwhich"
+Issues = "https://github.com/cy83rc0llect0r/confwhich/issues"
+
+[tool.maturin]
+# Package the confwhich executable (no Python extension module).
+bindings = "bin"
